@@ -1,3 +1,4 @@
+
 import os
 from pathlib import Path
 
@@ -20,10 +21,10 @@ PASTA_DOCUMENTOS = BASE_DIR / "documents"
 PASTA_ASSETS = BASE_DIR / "assets"
 AVATAR_ESTRELA = PASTA_ASSETS / "estrela.png"
 ICONE_PAGINA = PASTA_ASSETS / "icon.png"
-LINK_RECEITA = "https://www.gov.br/receitafederal/pt-br"
-LINK_MEI_PDF = (
-    "https://www8.receita.fazenda.gov.br/SimplesNacional/"
-    "Arquivos/manual/perguntaomei.pdf"
+
+LINK_MEI = (
+    "https://www.gov.br/empresas-e-negocios/pt-br/"
+    "empreendedor/servicos-para-mei"
 )
 
 st.set_page_config(
@@ -43,6 +44,7 @@ def obter_chave_api():
             return chave
     except Exception:
         pass
+
     return os.getenv("GROQ_API_KEY")
 
 
@@ -76,7 +78,9 @@ st.markdown(
         color: #222b3a;
     }
 
-    [data-testid="stHeader"] { background: rgba(245, 241, 232, 0.92); }
+    [data-testid="stHeader"] {
+        background: rgba(245, 241, 232, 0.92);
+    }
 
     .block-container {
         max-width: 1200px;
@@ -95,33 +99,77 @@ st.markdown(
         box-shadow: 0 5px 18px rgba(34, 43, 58, 0.10);
     }
 
-    .hero-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 2px; margin-bottom: 10px; color: #e8ebf0; }
-    .hero-title { font-size: 2.2rem; font-weight: 800; line-height: 1.2; margin-bottom: 10px; color: #ffffff; }
-    .hero-description { font-size: 1rem; line-height: 1.55; color: #ffffff; max-width: 800px; }
+    .hero-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+        color: #e8ebf0;
+    }
 
+    .hero-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 10px;
+        color: #ffffff;
+    }
 
-    .suggestions-heading { color: #222b3a; font-size: 1.15rem; font-weight: 750; margin-bottom: 4px; }
-    .suggestions-caption { color: #7b8494; font-size: 0.92rem; margin-bottom: 14px; }
+    .hero-description {
+        font-size: 1rem;
+        line-height: 1.55;
+        color: #ffffff;
+        max-width: 800px;
+    }
+
+    .suggestions-heading {
+        color: #222b3a;
+        font-size: 1.15rem;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .suggestions-caption {
+        color: #7b8494;
+        font-size: 0.92rem;
+        margin-bottom: 14px;
+    }
 
     div.stButton > button {
-        width: 100%; min-height: 62px; height: auto; white-space: normal;
-        border-radius: 14px; border: 1px solid #85a68a;
-        background-color: #f5f1e8; color: #222b3a;
-        font-weight: 600; padding: 10px 14px; transition: 0.2s ease;
+        width: 100%;
+        min-height: 62px;
+        height: auto;
+        white-space: normal;
+        border-radius: 14px;
+        border: 1px solid #85a68a;
+        background-color: #f5f1e8;
+        color: #222b3a;
+        font-weight: 600;
+        padding: 10px 14px;
+        transition: 0.2s ease;
     }
-    div.stButton > button:hover { background-color: #85a68a; color: #ffffff; border-color: #55654c; }
 
-    /* Painel das perguntas frequentes: cor solicitada */
+    div.stButton > button:hover {
+        background-color: #85a68a;
+        color: #ffffff;
+        border-color: #55654c;
+    }
+
     [data-testid="stVerticalBlockBorderWrapper"]:has(.faq-panel-marker) {
         background: #afb5ac !important;
         border: 1px solid #afb5ac !important;
         border-radius: 18px !important;
         padding: 16px 18px !important;
     }
-    [data-testid="stVerticalBlockBorderWrapper"]:has(.faq-panel-marker) [data-testid="stVerticalBlock"] {
+
+    [data-testid="stVerticalBlockBorderWrapper"]:has(.faq-panel-marker)
+    [data-testid="stVerticalBlock"] {
         background: transparent !important;
     }
-    .faq-panel-marker, .bot-message-marker, .user-message-marker {
+
+    .faq-panel-marker,
+    .bot-message-marker,
+    .user-message-marker {
         display: none !important;
     }
 
@@ -140,6 +188,7 @@ st.markdown(
         width: fit-content !important;
         max-width: 91% !important;
     }
+
     [data-testid="stChatMessage"]:has(.bot-message-marker) {
         flex-direction: row !important;
         background: #2d5217 !important;
@@ -147,6 +196,7 @@ st.markdown(
         margin-left: 0 !important;
         margin-right: auto !important;
     }
+
     [data-testid="stChatMessage"]:has(.user-message-marker) {
         flex-direction: row-reverse !important;
         background: #55654c !important;
@@ -154,8 +204,11 @@ st.markdown(
         margin-left: auto !important;
         margin-right: 0 !important;
     }
-    [data-testid="stChatMessage"]:has(.bot-message-marker) [data-testid="stChatMessageAvatar"],
-    [data-testid="stChatMessage"]:has(.user-message-marker) [data-testid="stChatMessageAvatar"] {
+
+    [data-testid="stChatMessage"]:has(.bot-message-marker)
+    [data-testid="stChatMessageAvatar"],
+    [data-testid="stChatMessage"]:has(.user-message-marker)
+    [data-testid="stChatMessageAvatar"] {
         position: relative !important;
         top: 16px !important;
         right: auto !important;
@@ -173,15 +226,22 @@ st.markdown(
         padding: 2px !important;
         box-sizing: border-box !important;
     }
-    [data-testid="stChatMessage"]:has(.bot-message-marker) [data-testid="stChatMessageAvatar"] {
+
+    [data-testid="stChatMessage"]:has(.bot-message-marker)
+    [data-testid="stChatMessageAvatar"] {
         order: 0 !important;
     }
-    [data-testid="stChatMessage"]:has(.user-message-marker) [data-testid="stChatMessageAvatar"] {
+
+    [data-testid="stChatMessage"]:has(.user-message-marker)
+    [data-testid="stChatMessageAvatar"] {
         order: 2 !important;
         margin: 0 0 0 -10px !important;
     }
-    [data-testid="stChatMessage"]:has(.bot-message-marker) [data-testid="stChatMessageContent"],
-    [data-testid="stChatMessage"]:has(.user-message-marker) [data-testid="stChatMessageContent"] {
+
+    [data-testid="stChatMessage"]:has(.bot-message-marker)
+    [data-testid="stChatMessageContent"],
+    [data-testid="stChatMessage"]:has(.user-message-marker)
+    [data-testid="stChatMessageContent"] {
         order: 1 !important;
         flex: 0 1 auto !important;
         width: fit-content !important;
@@ -191,21 +251,28 @@ st.markdown(
         padding: 0 !important;
         align-self: flex-start !important;
     }
-    [data-testid="stChatMessage"]:has(.bot-message-marker) [data-testid="stMarkdownContainer"],
-    [data-testid="stChatMessage"]:has(.user-message-marker) [data-testid="stMarkdownContainer"] {
+
+    [data-testid="stChatMessage"]:has(.bot-message-marker)
+    [data-testid="stMarkdownContainer"],
+    [data-testid="stChatMessage"]:has(.user-message-marker)
+    [data-testid="stMarkdownContainer"] {
         background: transparent !important;
         color: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
     }
-    [data-testid="stChatMessage"]:has(.bot-message-marker) [data-testid="stMarkdownContainer"] p,
-    [data-testid="stChatMessage"]:has(.user-message-marker) [data-testid="stMarkdownContainer"] p {
+
+    [data-testid="stChatMessage"]:has(.bot-message-marker)
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stChatMessage"]:has(.user-message-marker)
+    [data-testid="stMarkdownContainer"] p {
         color: #ffffff !important;
         margin-top: 0 !important;
         margin-bottom: 0 !important;
         padding: 0 !important;
         line-height: 1.45 !important;
     }
+
     [data-testid="stChatMessage"]:has(.bot-message-marker) li,
     [data-testid="stChatMessage"]:has(.user-message-marker) li,
     [data-testid="stChatMessage"]:has(.bot-message-marker) span,
@@ -213,7 +280,6 @@ st.markdown(
         color: #ffffff !important;
     }
 
-    /* Os dois participantes usam a mesma imagem de avatar */
     [data-testid="stChatMessageAvatar"] {
         background: linear-gradient(135deg, #85a68a 50%, #ceb431 50%) !important;
         border-radius: 50% !important;
@@ -221,6 +287,7 @@ st.markdown(
         overflow: hidden !important;
         box-sizing: border-box !important;
     }
+
     [data-testid="stChatMessageAvatar"] img {
         width: 100% !important;
         height: 100% !important;
@@ -232,13 +299,13 @@ st.markdown(
         border-radius: 50% !important;
     }
 
-    /* Área atrás do campo acompanha a página; o campo em si é branco e simples */
     [data-testid="stBottom"],
     [data-testid="stBottom"] > div,
     .stChatFloatingInputContainer {
         background: #f5f1e8 !important;
         box-shadow: none !important;
     }
+
     [data-testid="stChatInput"] {
         background: #ffffff !important;
         border: 1px solid #85a68a !important;
@@ -247,6 +314,7 @@ st.markdown(
         outline: none !important;
         padding: 4px !important;
     }
+
     [data-testid="stChatInput"] > div,
     [data-testid="stChatInput"] div[data-baseweb="textarea"],
     [data-testid="stChatInput"] div[data-baseweb="base-input"],
@@ -257,27 +325,64 @@ st.markdown(
         box-shadow: none !important;
         color: #222b3a !important;
     }
+
     [data-testid="stChatInput"]:focus-within {
         border: 1px solid #85a68a !important;
         box-shadow: none !important;
     }
+
     [data-testid="stChatInputSubmitButton"] {
         background-color: #55654c !important;
         color: #ffffff !important;
         border: 1px solid #55654c !important;
         border-radius: 50% !important;
     }
+
     [data-testid="stChatInputSubmitButton"]:hover {
         background-color: #2d5217 !important;
         border-color: #2d5217 !important;
     }
 
-    [data-testid="stAlert"] { border-radius: 14px; }
-    a { color: #2d5217 !important; font-weight: 600; }
+    [data-testid="stAlert"] {
+        border-radius: 14px;
+    }
+
+    a,
+    a:visited {
+        color: #89F336 !important;
+        font-weight: 700 !important;
+        text-decoration: underline !important;
+    }
+
+    a:hover,
+    a:active,
+    a:focus {
+        color: #CCFF00 !important;
+    }
+
+    [data-testid="stChatMessage"] a,
+    [data-testid="stChatMessage"] a:visited {
+        color: #89F336 !important;
+    }
+
+    [data-testid="stChatMessage"] a:hover,
+    [data-testid="stChatMessage"] a:active,
+    [data-testid="stChatMessage"] a:focus {
+        color: #CCFF00 !important;
+    }
+
     @media (max-width: 640px) {
-        .hero { padding: 24px; }
-        .hero-title { font-size: 1.7rem; }
-        .hero-description { font-size: 0.9rem; }
+        .hero {
+            padding: 24px;
+        }
+
+        .hero-title {
+            font-size: 1.7rem;
+        }
+
+        .hero-description {
+            font-size: 0.9rem;
+        }
     }
     </style>
     """,
@@ -304,15 +409,14 @@ st.markdown(
 
 # -----------------------------------------------------------------------------------------------------
 def carregar_documentos():
-    """Lê arquivos PDF e XLSX na pasta documents e em subpastas."""
-
     if not PASTA_DOCUMENTOS.exists():
         raise FileNotFoundError(
             "A pasta 'documents' não existe. Crie-a ao lado do app.py."
         )
 
     arquivos = sorted(
-        arquivo for arquivo in PASTA_DOCUMENTOS.rglob("*")
+        arquivo
+        for arquivo in PASTA_DOCUMENTOS.rglob("*")
         if arquivo.is_file()
         and arquivo.suffix.lower() in {".pdf", ".xlsx"}
     )
@@ -327,11 +431,13 @@ def carregar_documentos():
     for arquivo in arquivos:
         if arquivo.suffix.lower() == ".pdf":
             paginas = PyPDFLoader(str(arquivo)).load()
+
             for pagina in paginas:
                 pagina.metadata["source"] = arquivo.name
                 pagina.metadata["source_path"] = str(
                     arquivo.relative_to(BASE_DIR)
                 )
+
             documentos.extend(paginas)
 
         elif arquivo.suffix.lower() == ".xlsx":
@@ -351,6 +457,7 @@ def carregar_documentos():
                         for valor in linha
                         if valor is not None and str(valor).strip()
                     ]
+
                     if valores:
                         linhas.append(" | ".join(valores))
 
@@ -370,29 +477,16 @@ def carregar_documentos():
 
             workbook.close()
 
-    documentos.append(
-        Document(
-            page_content=(
-                "O Microempreendedor Individual (MEI) é uma forma "
-                "simplificada de formalização de quem trabalha por conta "
-                "própria e exerce uma ocupação permitida para essa categoria. "
-                "Ao se formalizar, o empreendedor obtém CNPJ e passa a ter "
-                "direitos e obrigações próprios do enquadramento. O MEI é "
-                "enquadrado no SIMEI, sistema de recolhimento em valores "
-                "fixos mensais dos tributos abrangidos pelo Simples Nacional. "
-                "Para permanecer como MEI, é necessário atender aos requisitos "
-                "legais vigentes, incluindo limite de receita bruta, ocupações "
-                "permitidas, regras de participação em outras empresas e "
-                "limite de empregados. Limites e requisitos podem mudar por "
-                "legislação; consulte sempre a legislação e os canais oficiais. "
-                f"Fonte oficial: {LINK_MEI_PDF}"
-            ),
-            metadata={
-                "source": "Complemento de definição MEI - Simples Nacional",
-                "source_url": LINK_MEI_PDF
-            }
+    documentos = [
+        documento
+        for documento in documentos
+        if documento.page_content.strip()
+    ]
+
+    if not documentos:
+        raise ValueError(
+            "Os arquivos foram encontrados, mas nenhum texto foi extraído."
         )
-    )
 
     return documentos
 
@@ -400,18 +494,18 @@ def carregar_documentos():
 # -----------------------------------------------------------------------------------------------------
 @st.cache_resource(show_spinner=False)
 def iniciar_rag(arquivos_info):
-    """Carrega documentos e monta a base vetorial em memória."""
     documentos = carregar_documentos()
 
     separador = RecursiveCharacterTextSplitter(
         chunk_size=1000,
         chunk_overlap=200
     )
+
     partes = separador.split_documents(documentos)
 
     if not partes:
         raise ValueError(
-            "Os documentos foram encontrados, mas nenhum texto foi extraído."
+            "Nenhum trecho de texto foi gerado a partir dos documentos."
         )
 
     embeddings = HuggingFaceEmbeddings(
@@ -426,18 +520,13 @@ def iniciar_rag(arquivos_info):
         embedding=embeddings
     )
 
-    retriever = banco.as_retriever(
-        search_type="similarity",
-        search_kwargs={"k": 8}
-    )
-
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
         temperature=0,
         groq_api_key=GROQ_API_KEY
     )
 
-    return retriever, llm
+    return banco, llm
 
 
 # -----------------------------------------------------------------------------------------------------
@@ -461,7 +550,8 @@ try:
 
     if not arquivos_info:
         st.error(
-            "A pasta 'documents' está vazia. Adicione pelo menos um PDF ou XLSX."
+            "A pasta 'documents' está vazia. "
+            "Adicione pelo menos um PDF ou XLSX."
         )
         st.stop()
 
@@ -474,7 +564,7 @@ try:
         st.write("Organizando os trechos dos documentos para consulta...")
         st.write("Preparando o modelo de linguagem...")
 
-        retriever, llm = iniciar_rag(arquivos_info)
+        banco, llm = iniciar_rag(arquivos_info)
 
         status.update(
             label="Assistente pronto!",
@@ -503,6 +593,46 @@ def selecionar_pergunta(pergunta):
 
 
 # -----------------------------------------------------------------------------------------------------
+def criar_resposta_nao_encontrada():
+    return (
+        "Não encontrei informações suficientes sobre essa pergunta "
+        "nos documentos disponíveis na minha base. Para evitar "
+        "fornecer uma informação incorreta, recomendo consultar "
+        f"[os serviços oficiais para MEI]({LINK_MEI})."
+    )
+
+
+def montar_contexto(documentos):
+    partes_contexto = []
+
+    for indice, documento in enumerate(documentos, start=1):
+        fonte = documento.metadata.get(
+            "source",
+            "Documento não identificado"
+        )
+
+        pagina = documento.metadata.get("page")
+
+        identificacao = f"Documento: {fonte}"
+
+        if pagina is not None:
+            identificacao += f" | Página: {int(pagina) + 1}"
+
+        aba = documento.metadata.get("sheet")
+
+        if aba:
+            identificacao += f" | Planilha: {aba}"
+
+        partes_contexto.append(
+            f"[TRECHO {indice}]\n"
+            f"{identificacao}\n"
+            f"{documento.page_content}"
+        )
+
+    return "\n\n".join(partes_contexto)
+
+
+# -----------------------------------------------------------------------------------------------------
 perguntas_sugeridas = [
     "O que é um MEI?",
     "Quem pode ser MEI?",
@@ -516,11 +646,16 @@ perguntas_sugeridas = [
 ]
 
 with st.container(border=True):
-    st.markdown('<span class="faq-panel-marker"></span>', unsafe_allow_html=True)
+    st.markdown(
+        '<span class="faq-panel-marker"></span>',
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         '<div class="suggestions-heading">Perguntas frequentes</div>',
         unsafe_allow_html=True
     )
+
     st.markdown(
         '<div class="suggestions-caption">'
         'Selecione uma pergunta para começar ou digite sua própria dúvida abaixo.'
@@ -545,9 +680,19 @@ st.markdown("### Conversa")
 
 for mensagem in st.session_state.mensagens:
     avatar = str(AVATAR_ESTRELA) if AVATAR_ESTRELA.exists() else None
+
     with st.chat_message(mensagem["role"], avatar=avatar):
-        marcador = "bot-message-marker" if mensagem["role"] == "assistant" else "user-message-marker"
-        st.markdown(f'<span class="{marcador}"></span>', unsafe_allow_html=True)
+        marcador = (
+            "bot-message-marker"
+            if mensagem["role"] == "assistant"
+            else "user-message-marker"
+        )
+
+        st.markdown(
+            f'<span class="{marcador}"></span>',
+            unsafe_allow_html=True
+        )
+
         st.markdown(mensagem["content"])
 
 
@@ -566,83 +711,159 @@ if pergunta:
         {"role": "user", "content": pergunta}
     )
 
-    avatar_conversa = str(AVATAR_ESTRELA) if AVATAR_ESTRELA.exists() else None
+    avatar_conversa = (
+        str(AVATAR_ESTRELA)
+        if AVATAR_ESTRELA.exists()
+        else None
+    )
+
     with st.chat_message("user", avatar=avatar_conversa):
-        st.markdown('<span class="user-message-marker"></span>', unsafe_allow_html=True)
+        st.markdown(
+            '<span class="user-message-marker"></span>',
+            unsafe_allow_html=True
+        )
         st.markdown(pergunta)
 
     with st.chat_message("assistant", avatar=avatar_conversa):
-        st.markdown('<span class="bot-message-marker"></span>', unsafe_allow_html=True)
+        st.markdown(
+            '<span class="bot-message-marker"></span>',
+            unsafe_allow_html=True
+        )
+
         with st.spinner("Consultando os documentos..."):
             try:
-                documentos_encontrados = retriever.invoke(pergunta)
-
-                contexto = "\n\n".join(
-                    documento.page_content
-                    for documento in documentos_encontrados
-                    if documento.page_content.strip()
+                documentos_encontrados = banco.similarity_search(
+                    pergunta,
+                    k=8
                 )
 
-                if not contexto.strip():
-                    resposta = (
-                        "Não encontrei informações suficientes nos documentos "
-                        "disponíveis para responder com segurança. Consulte o "
-                        f"[portal oficial da Receita Federal]({LINK_RECEITA})."
-                    )
-                    fontes = []
+                documentos_encontrados = [
+                    documento
+                    for documento in documentos_encontrados
+                    if documento.page_content.strip()
+                ]
+
+                if not documentos_encontrados:
+                    resposta = criar_resposta_nao_encontrada()
 
                 else:
+                    contexto = montar_contexto(documentos_encontrados)
+
                     prompt = f"""
-Você é um assistente virtual informativo especializado em MEI,
-SIMEI, Simples Nacional, Imposto de Renda e Receita Federal.
+Você é um assistente virtual especializado em MEI, SIMEI,
+Simples Nacional, retenções tributárias, Imposto de Renda
+e serviços relacionados à Receita Federal.
 
-Responda em português brasileiro, com clareza e linguagem acessível.
+Sua tarefa é responder às perguntas utilizando os documentos
+recuperados da base de conhecimento.
 
-REGRAS:
-1. Use o contexto fornecido como base da resposta.
-2. Não invente valores, limites, datas, prazos ou obrigações.
-3. Diferencie informações gerais de regras que dependem do ano-calendário.
-4. Se a pergunta for conceitual e o contexto trouxer uma definição,
-   responda diretamente antes de apresentar detalhes.
-5. Se o contexto não for suficiente, diga isso claramente e indique
-   a consulta à fonte oficial.
-6. Não use o marcador [NAO_ENCONTRADO] como resposta visível.
-7. Não trate materiais antigos como se fossem necessariamente a regra atual.
+REGRAS OBRIGATÓRIAS:
 
-CONTEXTO:
+1. Utilize exclusivamente as informações presentes no CONTEXTO
+DOCUMENTAL abaixo.
+
+2. Não utilize seu conhecimento geral para completar informações
+que não aparecem no contexto.
+
+3. Não invente leis, alíquotas, valores, prazos, procedimentos,
+requisitos ou obrigações.
+
+4. Analise todos os trechos disponibilizados antes de decidir
+se existe informação suficiente para responder.
+
+5. Os documentos podem conter informações em diferentes trechos.
+Considere a combinação deles quando forem complementares.
+
+6. Não exija que a pergunta tenha exatamente as mesmas palavras
+utilizadas no documento. Reconheça perguntas equivalentes,
+sinônimos e diferentes formas de perguntar sobre o mesmo assunto.
+
+7. Se os documentos não apresentarem informações suficientes,
+estiverem incompletos ou não responderem ao que foi perguntado,
+retorne exatamente:
+[NAO_ENCONTRADO]
+
+8. Se a pergunta não estiver relacionada aos assuntos cobertos
+pela base documental, retorne exatamente:
+[NAO_ENCONTRADO]
+
+9. Nunca invente que consultou um documento ou que determinada
+informação consta nele.
+
+10. Se os documentos apresentarem informações antigas ou não
+indicarem o período de validade, avise que é necessário confirmar
+a informação em fonte oficial atualizada.
+
+FORMATO DA RESPOSTA:
+
+- Responda em português brasileiro.
+- Seja claro, objetivo e didático.
+- Explique os termos técnicos quando necessário.
+- Organize a resposta em tópicos quando isso facilitar a compreensão.
+- Não mencione informações que não estejam sustentadas pelos documentos.
+- Não inclua referências que não estejam presentes no contexto.
+
+CONTEXTO DOCUMENTAL:
+
 {contexto}
 
-PERGUNTA:
+PERGUNTA DO USUÁRIO:
+
 {pergunta}
 
 RESPOSTA:
+
+Se houver informação documental suficiente, responda com base nela.
+
+Se não houver informação suficiente, retorne somente:
+[NAO_ENCONTRADO]
 """
-                    resposta = llm.invoke(prompt).content.strip()
+
+                    resultado_llm = llm.invoke(prompt)
+
+                    resposta = resultado_llm.content.strip()
 
                     if "[NAO_ENCONTRADO]" in resposta:
-                        resposta = (
-                            "Não encontrei informações suficientes nos "
-                            "documentos disponíveis para responder com segurança. "
-                            f"Consulte o [portal oficial da Receita Federal]({LINK_RECEITA})."
-                        )
+                        resposta = criar_resposta_nao_encontrada()
 
-                    fontes = sorted({
-                        documento.metadata.get(
-                            "source",
-                            "Documento não identificado"
-                        )
-                        for documento in documentos_encontrados
-                    })
+                    else:
+                        fontes = {}
 
-                    if fontes:
-                        resposta += (
-                            "\n\n---\n"
-                            "**Materiais recuperados para esta consulta:**"
-                        )
-                        for fonte in fontes:
-                            resposta += f"\n- {fonte}"
+                        for documento in documentos_encontrados:
+                            nome = documento.metadata.get(
+                                "source",
+                                "Documento não identificado"
+                            )
+
+                            pagina = documento.metadata.get("page")
+
+                            if nome not in fontes:
+                                fontes[nome] = set()
+
+                            if pagina is not None:
+                                fontes[nome].add(int(pagina) + 1)
+
+                        if fontes:
+                            resposta += (
+                                "\n\n---\n"
+                                "**Documentos consultados:**"
+                            )
+
+                            for nome, paginas in sorted(fontes.items()):
+                                if paginas:
+                                    paginas_texto = ", ".join(
+                                        str(p) for p in sorted(paginas)
+                                    )
+
+                                    resposta += (
+                                        f"\n- {nome} "
+                                        f"(página(s) {paginas_texto})"
+                                    )
+                                else:
+                                    resposta += f"\n- {nome}"
 
                 st.markdown(resposta)
+
                 st.session_state.mensagens.append(
                     {"role": "assistant", "content": resposta}
                 )
@@ -650,10 +871,13 @@ RESPOSTA:
             except Exception as erro:
                 mensagem_erro = (
                     "Ocorreu um erro ao consultar os documentos ou o modelo. "
-                    "Tente novamente. Se persistir, verifique o terminal do VS Code.\n\n"
+                    "Tente novamente. Se o problema persistir, verifique "
+                    "os registros do aplicativo.\n\n"
                     f"Detalhe técnico: `{erro}`"
                 )
+
                 st.error(mensagem_erro)
+
                 st.session_state.mensagens.append(
                     {"role": "assistant", "content": mensagem_erro}
                 )
@@ -661,6 +885,7 @@ RESPOSTA:
 
 # -----------------------------------------------------------------------------------------------------
 st.markdown("---")
+
 st.markdown(
     """
     <div style="
