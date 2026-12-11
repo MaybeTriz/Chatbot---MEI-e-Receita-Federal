@@ -1,5 +1,7 @@
 
 import os
+import re
+import unicodedata
 from pathlib import Path
 
 import streamlit as st
@@ -530,6 +532,274 @@ def iniciar_rag(arquivos_info):
 
 
 # -----------------------------------------------------------------------------------------------------
+def normalizar_pergunta(pergunta):
+    """
+    Normaliza a pergunta para melhorar a recuperação dos documentos.
+    Não altera o texto original exibido ao usuário.
+    """
+
+    texto = pergunta.lower().strip()
+
+    texto = unicodedata.normalize("NFKD", texto)
+    texto = "".join(
+        caractere
+        for caractere in texto
+        if not unicodedata.combining(caractere)
+    )
+
+    substituicoes = {
+        r"\boq\b": "o que",
+        r"\bo q\b": "o que",
+        r"\bvc\b": "voce",
+        r"\bvcs\b": "voces",
+        r"\bpq\b": "porque",
+        r"\bpfv\b": "por favor",
+        r"\bpf\b": "por favor",
+        r"\bpra\b": "para",
+        r"\bpro\b": "para o",
+        r"\bta\b": "esta",
+        r"\btbm\b": "tambem",
+        r"\bq\b": "que",
+        r"\bnd\b": "nada",
+        r"\bnao sei se\b": "gostaria de saber se"
+    }
+
+    for padrao, substituicao in substituicoes.items():
+        texto = re.sub(padrao, substituicao, texto)
+
+    texto = re.sub(r"[^\w\s]", " ", texto)
+    texto = re.sub(r"\s+", " ", texto)
+
+    return texto.strip()
+
+
+# -----------------------------------------------------------------------------------------------------
+def criar_variacoes_busca(pergunta):
+    """
+    Cria buscas alternativas a partir da intenção da pergunta.
+    As variações ajudam a encontrar documentos com termos diferentes.
+    """
+
+    original = pergunta.strip()
+    normalizada = normalizar_pergunta(pergunta)
+
+    consultas = [
+        original,
+        normalizada
+    ]
+
+    texto = normalizada
+
+    grupos_intencao = [
+        (
+            [
+                "vantagem", "beneficio", "vale a pena",
+                "direito", "facilidade"
+            ],
+            [
+                "quais sao os beneficios e vantagens de ser microempreendedor individual MEI",
+                "beneficios direitos facilidades vantagens do MEI",
+                "vantagens da formalizacao como microempreendedor individual"
+            ]
+        ),
+        (
+            [
+                "o que e", "quem e", "significa",
+                "definicao", "conceito", "entender"
+            ],
+            [
+                "definicao conceito significado de Microempreendedor Individual MEI",
+                "quem e considerado microempreendedor individual",
+                "caracteristicas e funcionamento do MEI"
+            ]
+        ),
+        (
+            [
+                "quem pode", "requisito", "pode ser",
+                "impedimento", "condicao"
+            ],
+            [
+                "requisitos condicoes impedimentos para ser MEI",
+                "quem pode se formalizar como microempreendedor individual",
+                "criterios para enquadramento como MEI"
+            ]
+        ),
+        (
+            [
+                "abrir", "formalizar", "formalizacao",
+                "inscricao", "registrar", "cadastro"
+            ],
+            [
+                "como se formalizar abrir registrar MEI passo a passo",
+                "procedimento de inscricao do microempreendedor individual",
+                "cadastro e formalizacao do MEI"
+            ]
+        ),
+        (
+            [
+                "dasn", "declaracao anual",
+                "declaracao do mei", "declarar faturamento"
+            ],
+            [
+                "DASN SIMEI declaracao anual simplificada do MEI",
+                "prazo obrigatoriedade preenchimento entrega declaracao anual MEI",
+                "informacoes declaradas pelo microempreendedor individual"
+            ]
+        ),
+        (
+            [
+                "boleto", "pagamento mensal",
+                "guia mensal", "contribuicao mensal"
+            ],
+            [
+                "DAS documento de arrecadacao do Simples Nacional MEI",
+                "pagamento mensal guia DAS vencimento valor",
+                "recolhimento de tributos do microempreendedor individual"
+            ]
+        ),
+        (
+            [
+                "faturamento", "limite", "ultrapassar",
+                "exceder", "receita bruta"
+            ],
+            [
+                "limite anual de faturamento receita bruta do MEI",
+                "excesso de faturamento desenquadramento do MEI",
+                "consequencias de ultrapassar o limite de receita do MEI"
+            ]
+        ),
+        (
+            [
+                "nota fiscal", "emitir nota",
+                "notas fiscais", "nf", "nfs"
+            ],
+            [
+                "obrigatoriedade de emissao de nota fiscal pelo MEI",
+                "emissao de nota fiscal de servicos e produtos pelo MEI",
+                "situacoes em que o microempreendedor individual deve emitir nota"
+            ]
+        ),
+        (
+            [
+                "imposto de renda", "irpf", "pessoa fisica",
+                "declaracao de renda", "declarar imposto"
+            ],
+            [
+                "MEI e declaracao do Imposto de Renda da Pessoa Fisica IRPF",
+                "obrigatoriedade de declarar imposto de renda como pessoa fisica",
+                "rendimentos do MEI e tributacao da pessoa fisica"
+            ]
+        ),
+        (
+            [
+                "debito", "divida", "atraso",
+                "regularizar", "regularizacao", "pendencia"
+            ],
+            [
+                "debitos pendencias e dividas do MEI",
+                "como regularizar pendencias fiscais do microempreendedor individual",
+                "consulta e pagamento de debitos do MEI"
+            ]
+        )
+    ]
+
+    for palavras, variacoes in grupos_intencao:
+        encontrou = any(
+            re.search(
+                rf"\b{re.escape(palavra)}\b",
+                texto
+            )
+            for palavra in palavras
+        )
+
+        if encontrou:
+            consultas.extend(variacoes)
+
+    # Identifica a guia DAS sem confundir a palavra "das"
+    # utilizada normalmente em frases da língua portuguesa.
+    menciona_das = (
+        bool(re.search(r"\bdas\b", texto))
+        and (
+            bool(re.search(r"\bmei\b", texto))
+            or any(
+                palavra in texto
+                for palavra in [
+                    "guia",
+                    "boleto",
+                    "pagamento",
+                    "vencimento",
+                    "contribuicao"
+                ]
+            )
+        )
+    )
+
+    if menciona_das:
+        consultas.extend([
+            "DAS documento de arrecadacao do Simples Nacional MEI",
+            "pagamento mensal guia DAS vencimento valor",
+            "recolhimento de tributos do microempreendedor individual"
+        ])
+
+    # Remove consultas repetidas após normalização.
+    consultas_unicas = []
+    consultas_normalizadas = set()
+
+    for consulta in consultas:
+        chave = normalizar_pergunta(consulta)
+
+        if chave and chave not in consultas_normalizadas:
+            consultas_unicas.append(consulta)
+            consultas_normalizadas.add(chave)
+
+    # Limita a quantidade de buscas para evitar excesso de processamento.
+    return consultas_unicas[:6]
+
+
+# -----------------------------------------------------------------------------------------------------
+def buscar_documentos(banco, pergunta, quantidade=12):
+    """
+    Realiza buscas com a pergunta original e suas variações.
+    Junta os resultados e remove documentos repetidos.
+    """
+
+    consultas = criar_variacoes_busca(pergunta)
+
+    documentos_unicos = []
+    identificadores = set()
+
+    for consulta in consultas:
+        resultados = banco.similarity_search(
+            consulta,
+            k=5
+        )
+
+        for documento in resultados:
+            conteudo = documento.page_content.strip()
+
+            if not conteudo:
+                continue
+
+            metadata = documento.metadata
+
+            identificador = (
+                metadata.get("source_path", metadata.get("source", "")),
+                metadata.get("page", ""),
+                metadata.get("sheet", ""),
+                conteudo[:300]
+            )
+
+            if identificador not in identificadores:
+                identificadores.add(identificador)
+                documentos_unicos.append(documento)
+
+            if len(documentos_unicos) >= quantidade:
+                return documentos_unicos
+
+    return documentos_unicos
+
+
+# -----------------------------------------------------------------------------------------------------
 try:
     if not PASTA_DOCUMENTOS.exists():
         st.error("A pasta 'documents' não foi encontrada.")
@@ -555,26 +825,14 @@ try:
         )
         st.stop()
 
-    with st.status(
-        "Preparando os documentos e o assistente...",
-        expanded=True
-    ) as status:
-        st.write("Verificando os documentos cadastrados...")
-        st.write("Carregando o modelo de embeddings...")
-        st.write("Organizando os trechos dos documentos para consulta...")
-        st.write("Preparando o modelo de linguagem...")
+    # Inicialização sem exibir as etapas técnicas na tela.
+    banco, llm = iniciar_rag(arquivos_info)
 
-        banco, llm = iniciar_rag(arquivos_info)
-
-        status.update(
-            label="Assistente pronto!",
-            state="complete",
-            expanded=False
-        )
-
-except Exception as erro:
-    st.error("Não foi possível preparar o chatbot.")
-    st.exception(erro)
+except Exception:
+    st.error(
+        "Não foi possível preparar o chatbot. "
+        "Verifique os documentos e as configurações do aplicativo."
+    )
     st.stop()
 
 
@@ -730,11 +988,13 @@ if pergunta:
             unsafe_allow_html=True
         )
 
-        with st.spinner("Consultando os documentos..."):
+        with st.spinner("Só um instante..."):
             try:
-                documentos_encontrados = banco.similarity_search(
+                # Busca ampliada: pergunta original + variações.
+                documentos_encontrados = buscar_documentos(
+                    banco,
                     pergunta,
-                    k=8
+                    quantidade=12
                 )
 
                 documentos_encontrados = [
@@ -756,6 +1016,25 @@ e serviços relacionados à Receita Federal.
 
 Sua tarefa é responder às perguntas utilizando os documentos
 recuperados da base de conhecimento.
+
+O usuário pode escrever de maneira informal, usar abreviações,
+não utilizar acentos, cometer erros simples de digitação ou
+formular uma pergunta de diferentes maneiras.
+
+Interprete corretamente a intenção da pergunta, considerando
+sinônimos, expressões equivalentes, paráfrases e linguagem informal.
+
+Por exemplo:
+- "oq é mei?" significa "O que é MEI?"
+- "como faço pra abrir um mei?" significa "Como abrir um MEI?"
+- "mei tem q pagar todo mês?" significa "O MEI precisa realizar
+  pagamentos mensais?"
+- "qual a vantagem de ser mei?" significa "Quais são os benefícios
+  e vantagens de ser microempreendedor individual?"
+
+Essas equivalências servem somente para compreender a pergunta.
+A resposta deve continuar sendo fundamentada exclusivamente
+nas informações presentes nos documentos fornecidos.
 
 REGRAS OBRIGATÓRIAS:
 
@@ -793,6 +1072,10 @@ informação consta nele.
 10. Se os documentos apresentarem informações antigas ou não
 indicarem o período de validade, avise que é necessário confirmar
 a informação em fonte oficial atualizada.
+
+11. Não confunda assuntos apenas porque utilizam palavras
+parecidas. A resposta precisa tratar da mesma dúvida apresentada
+pelo usuário.
 
 FORMATO DA RESPOSTA:
 
@@ -868,12 +1151,11 @@ Se não houver informação suficiente, retorne somente:
                     {"role": "assistant", "content": resposta}
                 )
 
-            except Exception as erro:
+            except Exception:
                 mensagem_erro = (
                     "Ocorreu um erro ao consultar os documentos ou o modelo. "
                     "Tente novamente. Se o problema persistir, verifique "
-                    "os registros do aplicativo.\n\n"
-                    f"Detalhe técnico: `{erro}`"
+                    "os registros do aplicativo."
                 )
 
                 st.error(mensagem_erro)
